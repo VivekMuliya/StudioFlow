@@ -1,14 +1,18 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}About{% endblock %}
 
 {% block content %}
 <section class="page-header">
-  <div class="container">
-    <span class="eyebrow">Project Abstract</span>
-    <h1>About {{ studio_name }}</h1>
-    <p>
-      StudioFlow is a Django-powered salon and wellness studio management platform designed to unify service discovery, team profiles, customer accounts, appointment requests, and administrative oversight under one cohesive system.
-    </p>
+  <div class="container about-hero-grid">
+    <div>
+      <span class="eyebrow">Project Abstract</span>
+      <h1>About {{ studio_name }}</h1>
+      <p>
+        StudioFlow is a Django-powered salon and wellness studio management platform designed to unify service discovery, team profiles, customer accounts, appointment requests, and administrative oversight under one cohesive system.
+      </p>
+    </div>
+    <img src="{% static 'images/service-spa.jpg' %}" alt="Calm StudioFlow wellness and aromatherapy setup" class="about-banner-img">
   </div>
 </section>
 

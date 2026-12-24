@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Home{% endblock %}
 
 {% block content %}
@@ -16,15 +17,15 @@
       </div>
     </div>
 
-    <aside class="hero-card" aria-label="Studio highlights">
-      <span class="eyebrow">At a Glance</span>
-      <h3>Designed for calm visits</h3>
-      <ul class="hero-stat-list">
-        <li><span>Opening Hours</span><strong>Tue – Sun</strong></li>
-        <li><span>Time</span><strong>9:30 AM – 8:00 PM</strong></li>
-        <li><span>Service Categories</span><strong>{{ categories.count }}</strong></li>
-        <li><span>Booking Mode</span><strong>Online Requests</strong></li>
-      </ul>
+    <aside class="hero-visual" aria-label="StudioFlow interior and hours">
+      <img src="{% static 'images/hero-studio.jpg' %}" alt="StudioFlow sunlit luxury salon and wellness interior" class="hero-photo">
+      <div class="hero-float-card">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.15rem;">Open Tue – Sun</span>
+          <strong style="display:block; font-size:0.95rem; color:var(--ink);">9:30 AM – 8:00 PM</strong>
+        </div>
+        <div class="hero-pill">{{ categories.count }} Collections</div>
+      </div>
     </aside>
   </div>
 </section>
@@ -46,7 +47,7 @@
             {% if service.image %}
               <img src="{{ service.image.url }}" alt="{{ service.name }}" class="card-media">
             {% else %}
-              <div class="card-media-placeholder" aria-hidden="true">{{ service.category.name }}</div>
+              <img src="{% static service.default_static_image %}" alt="{{ service.name }}" class="card-media">
             {% endif %}
             <span class="badge">{{ service.category.name }}</span>
             <h3><a href="{{ service.get_absolute_url }}">{{ service.name }}</a></h3>
@@ -78,6 +79,7 @@
     <div class="grid-3">
       {% for category in categories %}
         <a href="{% url 'services:list' %}?category={{ category.slug }}" class="card">
+          <img src="{% static category.default_static_image %}" alt="{{ category.name }}" class="card-media category-media">
           <span class="badge badge-sage">Collection</span>
           <h3>{{ category.name }}</h3>
           <p>{{ category.description|default:"Explore treatments tailored for comfort and care." }}</p>

@@ -93,6 +93,8 @@ class StudioFlowWeek1Tests(TestCase):
         self.assertContains(response, "StudioFlow")
         self.assertContains(response, self.service_cut.name)
         self.assertContains(response, 'name="viewport"')
+        self.assertContains(response, "images/hero-studio.jpg")
+        self.assertContains(response, "images/service-haircut.jpg")
 
     def test_inactive_service_detail_returns_404(self):
         response = self.client.get(

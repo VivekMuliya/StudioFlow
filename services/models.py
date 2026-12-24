@@ -20,6 +20,17 @@ class ServiceCategory(models.Model):
             self.slug = slugify(self.name)
         super().save(*args, **kwargs)
 
+    @property
+    def default_static_image(self) -> str:
+        slug = (self.slug or "").lower()
+        if "hair" in slug:
+            return "images/service-haircut.jpg"
+        if "skin" in slug or "facial" in slug:
+            return "images/service-facial.jpg"
+        if "nail" in slug or "spa" in slug:
+            return "images/service-nails.jpg"
+        return "images/hero-studio.jpg"
+
     def __str__(self) -> str:
         return self.name
 
@@ -55,6 +66,21 @@ class Service(models.Model):
                 slug = f"{base}-{counter}"
             self.slug = slug
         super().save(*args, **kwargs)
+
+    @property
+    def default_static_image(self) -> str:
+        key = f"{self.slug} {self.name}".lower()
+        if any(word in key for word in ("balayage", "color", "colour", "repair", "keratin")):
+            return "images/service-balayage.jpg"
+        if any(word in key for word in ("hair", "cut", "blowout")):
+            return "images/service-haircut.jpg"
+        if any(word in key for word in ("facial", "hydraglow", "detox", "skin")):
+            return "images/service-facial.jpg"
+        if any(word in key for word in ("aromatherapy", "relief", "massage", "shoulder", "scalp")):
+            return "images/service-spa.jpg"
+        if any(word in key for word in ("manicure", "pedicure", "nail", "gel")):
+            return "images/service-nails.jpg"
+        return self.category.default_static_image
 
     def get_absolute_url(self):
         return reverse("services:detail", kwargs={"slug": self.slug})

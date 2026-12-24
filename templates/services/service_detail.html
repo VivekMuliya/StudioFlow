@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ service.name }}{% endblock %}
 
 {% block content %}
@@ -8,9 +9,9 @@
     <div class="grid-2" style="align-items:start; margin-top:1rem;">
       <div>
         {% if service.image %}
-          <img src="{{ service.image.url }}" alt="{{ service.name }}" style="width:100%; border-radius:var(--radius-lg); border:1px solid var(--border);">
+          <img src="{{ service.image.url }}" alt="{{ service.name }}" class="detail-media">
         {% else %}
-          <div class="card-media-placeholder" style="height:320px; border-radius:var(--radius-lg);">{{ service.category.name }}</div>
+          <img src="{% static service.default_static_image %}" alt="{{ service.name }}" class="detail-media">
         {% endif %}
       </div>
       <div class="card card-static">
