@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Welcome to {{ studio_name }}</span>
+      <h1>Refined salon &amp; wellness care, effortlessly organized.</h1>
+      <p class="hero-lead">
+        Discover curated hair, skin, nail, and spa services, meet our experienced specialists, and request your next studio visit online in seconds.
+      </p>
+      <div class="hero-actions">
+        <a href="{% url 'services:list' %}" class="btn btn-primary">Explore Services</a>
+        <a href="{% url 'appointments:book' %}" class="btn btn-outline">Book an Appointment</a>
+      </div>
+    </div>
+
+    <aside class="hero-card" aria-label="Studio highlights">
+      <span class="eyebrow">At a Glance</span>
+      <h3>Designed for calm visits</h3>
+      <ul class="hero-stat-list">
+        <li><span>Opening Hours</span><strong>Tue – Sun</strong></li>
+        <li><span>Time</span><strong>9:30 AM – 8:00 PM</strong></li>
+        <li><span>Service Categories</span><strong>{{ categories.count }}</strong></li>
+        <li><span>Booking Mode</span><strong>Online Requests</strong></li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Curated Menu</span>
+        <h2>Featured Services</h2>
+      </div>
+      <a href="{% url 'services:list' %}" class="btn btn-outline btn-sm">View Full Menu</a>
+    </div>
+
+    {% if featured_services %}
+      <div class="grid-3">
+        {% for service in featured_services %}
+          <article class="card">
+            {% if service.image %}
+              <img src="{{ service.image.url }}" alt="{{ service.name }}" class="card-media">
+            {% else %}
+              <div class="card-media-placeholder" aria-hidden="true">{{ service.category.name }}</div>
+            {% endif %}
+            <span class="badge">{{ service.category.name }}</span>
+            <h3><a href="{{ service.get_absolute_url }}">{{ service.name }}</a></h3>
+            <p>{{ service.description|truncatewords:18 }}</p>
+            <div class="card-meta">
+              <span class="price">&#8377;{{ service.price }}</span>
+              <span>{{ service.duration_minutes }} min</span>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Services catalog coming soon</h3>
+        <p>Run <code>python manage.py seed_studioflow</code> or add services in the Django admin panel to populate featured items.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Our Craft</span>
+        <h2>Service Categories</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      {% for category in categories %}
+        <a href="{% url 'services:list' %}?category={{ category.slug }}" class="card">
+          <span class="badge badge-sage">Collection</span>
+          <h3>{{ category.name }}</h3>
+          <p>{{ category.description|default:"Explore treatments tailored for comfort and care." }}</p>
+          <div class="card-meta">
+            <span>Browse category &rarr;</span>
+          </div>
+        </a>
+      {% empty %}
+        <div class="card card-static">
+          <h3>No categories yet</h3>
+          <p>Seed the database or add categories via Django Admin.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Specialists</span>
+        <h2>Meet the Studio Team</h2>
+      </div>
+      <a href="{% url 'staff:list' %}" class="btn btn-outline btn-sm">All Specialists</a>
+    </div>
+    {% if team_members %}
+      <div class="grid-3">
+        {% for member in team_members %}
+          <article class="card">
+            {% if member.photo %}
+              <img src="{{ member.photo.url }}" alt="{{ member.display_name }}" class="avatar-circle">
+            {% else %}
+              <div class="avatar-circle" aria-hidden="true">{{ member.display_name|slice:":1" }}</div>
+            {% endif %}
+            <h3><a href="{{ member.get_absolute_url }}">{{ member.display_name }}</a></h3>
+            <span class="badge">{{ member.title }}</span>
+            <p>{{ member.specialty }}</p>
+            <div class="card-meta">
+              <span>{{ member.experience_years }} yrs experience</span>
+              <a href="{{ member.get_absolute_url }}">Profile &rarr;</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Team profiles are being updated</h3>
+        <p>Staff specialists can be added anytime through the StudioFlow admin portal.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

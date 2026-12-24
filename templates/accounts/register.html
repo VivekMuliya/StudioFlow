@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container form-card">
+    <div class="card card-static">
+      <span class="eyebrow">Join StudioFlow</span>
+      <h1>Create your account</h1>
+      <p>Sign up as a customer to request appointments and manage your studio preferences.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <span class="help-text">{{ field.help_text|safe }}</span>
+            {% endif %}
+            {% if field.errors %}
+              <div class="field-error">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+
+      <p style="margin-top:1.25rem; text-align:center;">
+        Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

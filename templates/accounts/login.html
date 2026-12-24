@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container form-card">
+    <div class="card card-static">
+      <span class="eyebrow">Account Access</span>
+      <h1>Sign in to {{ studio_name }}</h1>
+      <p>Access your appointments, profile, and studio portal.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="field-error">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <p style="margin-top:1.25rem; text-align:center;">
+        New to StudioFlow? <a href="{% url 'accounts:register' %}">Create a customer account</a>.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h3>{{ studio_name }}</h3>
+        <p>{{ studio_tagline }}. Calm scheduling, curated services, and effortless studio operations in one workspace.</p>
+        <p>{{ studio_address }}<br>{{ studio_hours }}</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'core:home' %}">Home</a></li>
+          <li><a href="{% url 'services:list' %}">Services Catalog</a></li>
+          <li><a href="{% url 'staff:list' %}">Meet the Team</a></li>
+          <li><a href="{% url 'core:about' %}">About StudioFlow</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Account &amp; Help</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'appointments:book' %}">Book Appointment</a></li>
+          <li><a href="{% url 'core:contact' %}">Contact Studio</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'accounts:profile' %}">My Profile</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+            <li><a href="{% url 'accounts:register' %}">Create Account</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; {% now "Y" %} {{ studio_name }}. All rights reserved.</span>
+      <span>Built with Django · Week 1 Foundation</span>
+    </div>
+  </div>
+</footer>

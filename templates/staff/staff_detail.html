@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ member.display_name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container form-card">
+    <p><a href="{% url 'staff:list' %}">&larr; Back to Team</a></p>
+    <div class="card card-static" style="margin-top:1rem;">
+      {% if member.photo %}
+        <img src="{{ member.photo.url }}" alt="{{ member.display_name }}" class="avatar-circle" style="width:96px; height:96px;">
+      {% else %}
+        <div class="avatar-circle" style="width:96px; height:96px;">{{ member.display_name|slice:":1" }}</div>
+      {% endif %}
+      <span class="badge">{{ member.title }}</span>
+      <h1>{{ member.display_name }}</h1>
+      <p><strong>Specialty:</strong> {{ member.specialty }}</p>
+      <p><strong>Experience:</strong> {{ member.experience_years }} years</p>
+      <p><strong>Available:</strong> {{ member.working_days }}</p>
+      <p>{{ member.bio|default:"Committed to calm, thoughtful care tailored to every guest." }}</p>
+      <div style="margin-top:1rem;">
+        <a href="{% url 'appointments:book' %}" class="btn btn-primary">Request Appointment</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

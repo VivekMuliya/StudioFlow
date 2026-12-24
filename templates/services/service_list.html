@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Services{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Studio Menu</span>
+    <h1>Our Services</h1>
+    <p>Explore our curated treatments across hair, skin, nails, and spa wellness.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-bar">
+      <div class="chip-group">
+        <a href="{% url 'services:list' %}" class="chip {% if not selected_slug %}active{% endif %}">All</a>
+        {% for category in categories %}
+          <a href="{% url 'services:list' %}?category={{ category.slug }}" class="chip {% if selected_slug == category.slug %}active{% endif %}">
+            {{ category.name }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <form method="get" class="search-form">
+        {% if selected_slug %}
+          <input type="hidden" name="category" value="{{ selected_slug }}">
+        {% endif %}
+        <input type="text" name="q" value="{{ query }}" placeholder="Search services..." aria-label="Search services">
+        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+      </form>
+    </div>
+
+    {% if services %}
+      <div class="grid-3">
+        {% for service in services %}
+          <article class="card">
+            {% if service.image %}
+              <img src="{{ service.image.url }}" alt="{{ service.name }}" class="card-media">
+            {% else %}
+              <div class="card-media-placeholder" aria-hidden="true">{{ service.category.name }}</div>
+            {% endif %}
+            <span class="badge">{{ service.category.name }}</span>
+            <h3><a href="{{ service.get_absolute_url }}">{{ service.name }}</a></h3>
+            <p>{{ service.description|truncatewords:20 }}</p>
+            <div class="card-meta">
+              <span class="price">&#8377;{{ service.price }}</span>
+              <a href="{{ service.get_absolute_url }}">{{ service.duration_minutes }} min &rarr;</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No matching services found</h3>
+        <p>Try clearing your search or selecting a different service category.</p>
+        <a href="{% url 'services:list' %}" class="btn btn-outline btn-sm">Reset Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

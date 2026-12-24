@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Project Abstract</span>
+    <h1>About {{ studio_name }}</h1>
+    <p>
+      StudioFlow is a Django-powered salon and wellness studio management platform designed to unify service discovery, team profiles, customer accounts, appointment requests, and administrative oversight under one cohesive system.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-3" style="margin-bottom: 3rem;">
+      <div class="metric-card">
+        <div class="metric-value">{{ service_count }}</div>
+        <div class="metric-label">Active studio services</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">{{ category_count }}</div>
+        <div class="metric-label">Service categories</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">{{ staff_count }}</div>
+        <div class="metric-label">Available specialists</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Access Model</span>
+        <h2>User Roles</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      {% for role in roles %}
+        <div class="card card-static">
+          <span class="badge">{{ role.title }}</span>
+          <h3>{{ role.title }}</h3>
+          <p>{{ role.description }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

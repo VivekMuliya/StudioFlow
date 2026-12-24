@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <span class="eyebrow">Scheduling</span>
+      <h1>Appointments</h1>
+      <p>{{ scope_label }}</p>
+    </div>
+    <a href="{% url 'appointments:book' %}" class="btn btn-primary">New Request</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if appointments %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Customer</th>
+              <th>Specialist</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appt in appointments %}
+              <tr>
+                <td><strong>{{ appt.service.name }}</strong></td>
+                <td>{{ appt.customer.display_name }}</td>
+                <td>{% if appt.staff_member %}{{ appt.staff_member.display_name }}{% else %}First available{% endif %}</td>
+                <td>{{ appt.appointment_date }}</td>
+                <td>{{ appt.appointment_time|time:"g:i A" }}</td>
+                <td>
+                  {% if appt.status == "confirmed" or appt.status == "completed" %}
+                    <span class="badge badge-sage">{{ appt.get_status_display }}</span>
+                  {% elif appt.status == "cancelled" %}
+                    <span class="badge badge-danger">{{ appt.get_status_display }}</span>
+                  {% else %}
+                    <span class="badge badge-amber">{{ appt.get_status_display }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No appointments yet</h3>
+        <p>Start by requesting your first service appointment with StudioFlow.</p>
+        <a href="{% url 'appointments:book' %}" class="btn btn-primary btn-sm">Request Appointment</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Get in Touch</span>
+    <h1>Contact StudioFlow</h1>
+    <p>Questions about services, bridal or group bookings, or studio hours? Send us a message and our desk will respond promptly.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2" style="align-items:start;">
+    <div class="card card-static">
+      <h2>Studio Details</h2>
+      <p><strong>Address:</strong> {{ studio_address }}</p>
+      <p><strong>Hours:</strong> {{ studio_hours }}</p>
+      <p><strong>Email:</strong> {{ studio_email }}</p>
+      <p><strong>Phone:</strong> {{ studio_phone }}</p>
+      <p>Walk-ins are welcomed when specialists are available, though booking ahead ensures your preferred slot.</p>
+    </div>
+
+    <div class="card card-static">
+      <h2>Send an Inquiry</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="field-error">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

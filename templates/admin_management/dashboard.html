@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Admin Management{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <span class="eyebrow">Operations Overview</span>
+      <h1>StudioFlow Admin Management</h1>
+      <p>Live studio counts, recent appointment requests, and open customer inquiries.</p>
+    </div>
+    <a href="/admin/" class="btn btn-primary btn-sm">Open Django Admin</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-4" style="margin-bottom:2.5rem;">
+      <div class="metric-card">
+        <div class="metric-value">{{ stats.active_services }}</div>
+        <div class="metric-label">Active services ({{ stats.total_categories }} categories)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">{{ stats.total_customers }}</div>
+        <div class="metric-label">Customers ({{ stats.total_users }} total users)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">{{ stats.pending_appointments }}</div>
+        <div class="metric-label">Pending bookings ({{ stats.confirmed_appointments }} confirmed)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">{{ stats.open_inquiries }}</div>
+        <div class="metric-label">Open inquiries ({{ stats.total_staff }} staff)</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div>
+        <h2>Recent Appointments</h2>
+        {% if recent_appointments %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for appt in recent_appointments %}
+                  <tr>
+                    <td>{{ appt.service.name }}</td>
+                    <td>{{ appt.customer.display_name }}</td>
+                    <td>{{ appt.appointment_date }}</td>
+                    <td><span class="badge">{{ appt.get_status_display }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state"><p>No appointment requests yet.</p></div>
+        {% endif %}
+      </div>
+
+      <div>
+        <h2>Recent Inquiries</h2>
+        {% if recent_inquiries %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Subject</th>
+                  <th>From</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in recent_inquiries %}
+                  <tr>
+                    <td>{{ item.subject }}</td>
+                    <td>{{ item.name }}</td>
+                    <td>
+                      {% if item.is_resolved %}
+                        <span class="badge badge-sage">Resolved</span>
+                      {% else %}
+                        <span class="badge badge-amber">Open</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state"><p>No contact inquiries yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

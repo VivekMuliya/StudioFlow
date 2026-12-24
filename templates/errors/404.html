@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+{% block content %}
+<section class="container error-state">
+  <div class="error-code">404</div>
+  <h1>We couldn't find that page</h1>
+  <p>The link may be outdated or the page may have moved. Explore our services or head back to the studio home page.</p>
+  <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+    <a href="{% url 'core:home' %}" class="btn btn-primary">Return Home</a>
+    <a href="{% url 'services:list' %}" class="btn btn-outline">Browse Services</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Customer Portal{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Customer Portal</span>
+    <h1>Welcome, {{ customer_profile.display_name }}</h1>
+    <p>View your studio preferences, loyalty points, and recent appointment requests.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-3" style="margin-bottom:2rem;">
+      <div class="metric-card">
+        <div class="metric-value">{{ upcoming_count }}</div>
+        <div class="metric-label">Active appointment requests</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">{{ customer_profile.loyalty_points }}</div>
+        <div class="metric-label">Studio loyalty points</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" style="font-size:1.5rem; padding-top:0.5rem;">{{ customer_profile.get_preferred_contact_display }}</div>
+        <div class="metric-label">Preferred contact method</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>Recent Appointments</h2>
+      <a href="{% url 'appointments:book' %}" class="btn btn-primary btn-sm">Book Appointment</a>
+    </div>
+
+    {% if appointments %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appt in appointments %}
+              <tr>
+                <td>{{ appt.service.name }}</td>
+                <td>{{ appt.appointment_date }}</td>
+                <td>{{ appt.appointment_time|time:"g:i A" }}</td>
+                <td><span class="badge">{{ appt.get_status_display }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No visits booked yet</h3>
+        <p>Browse our service menu to schedule your first StudioFlow appointment.</p>
+        <a href="{% url 'services:list' %}" class="btn btn-outline btn-sm">Browse Services</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

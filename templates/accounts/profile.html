@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Account Settings</span>
+    <h1>{{ user.get_full_name|default:user.username }}</h1>
+    <span class="badge badge-sage">{{ user.get_role_display }}</span>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2" style="align-items:start;">
+    <div class="card card-static">
+      {% if user.avatar %}
+        <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="avatar-circle" style="width:92px; height:92px;">
+      {% else %}
+        <div class="avatar-circle" style="width:92px; height:92px;">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+      {% endif %}
+      <h3>Account Summary</h3>
+      <p><strong>Username:</strong> {{ user.username }}</p>
+      <p><strong>Email:</strong> {{ user.email|default:"Not provided" }}</p>
+      <p><strong>Role:</strong> {{ user.get_role_display }}</p>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1rem;">
+        <a href="{% url 'appointments:book' %}" class="btn btn-primary btn-sm">Book Appointment</a>
+        <a href="{% url 'appointments:list' %}" class="btn btn-outline btn-sm">My Appointments</a>
+        {% if user.is_studio_admin %}
+          <a href="{% url 'admin_management:dashboard' %}" class="btn btn-accent btn-sm">Admin Dashboard</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card card-static">
+      <h2>Update Profile</h2>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="field-error">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

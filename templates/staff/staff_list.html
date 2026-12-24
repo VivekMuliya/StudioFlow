@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Our Team{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">Specialists</span>
+    <h1>Meet the StudioFlow Team</h1>
+    <p>Dedicated stylists, skin specialists, and wellness therapists ready to make your visit restorative.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if members %}
+      <div class="grid-3">
+        {% for member in members %}
+          <article class="card">
+            {% if member.photo %}
+              <img src="{{ member.photo.url }}" alt="{{ member.display_name }}" class="avatar-circle">
+            {% else %}
+              <div class="avatar-circle">{{ member.display_name|slice:":1" }}</div>
+            {% endif %}
+            <span class="badge">{{ member.title }}</span>
+            <h3><a href="{{ member.get_absolute_url }}">{{ member.display_name }}</a></h3>
+            <p>{{ member.specialty }}</p>
+            <div class="card-meta">
+              <span>{{ member.working_days }}</span>
+              <a href="{{ member.get_absolute_url }}">View Bio &rarr;</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No team profiles published yet</h3>
+        <p>Add staff profiles through Django Admin or seed demo staff using the management command.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

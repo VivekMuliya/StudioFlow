@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ service.name }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p><a href="{% url 'services:list' %}">&larr; Back to Services</a></p>
+    <div class="grid-2" style="align-items:start; margin-top:1rem;">
+      <div>
+        {% if service.image %}
+          <img src="{{ service.image.url }}" alt="{{ service.name }}" style="width:100%; border-radius:var(--radius-lg); border:1px solid var(--border);">
+        {% else %}
+          <div class="card-media-placeholder" style="height:320px; border-radius:var(--radius-lg);">{{ service.category.name }}</div>
+        {% endif %}
+      </div>
+      <div class="card card-static">
+        <span class="badge">{{ service.category.name }}</span>
+        <h1>{{ service.name }}</h1>
+        <p>{{ service.description }}</p>
+        <div class="card-meta" style="margin-bottom:1.5rem;">
+          <span class="price" style="font-size:1.5rem;">&#8377;{{ service.price }}</span>
+          <span>Duration: <strong>{{ service.duration_minutes }} minutes</strong></span>
+        </div>
+        <a href="{% url 'appointments:book' %}?service={{ service.slug }}" class="btn btn-primary">Request Appointment</a>
+      </div>
+    </div>
+
+    {% if related_services %}
+      <div style="margin-top:3.5rem;">
+        <h2>More in {{ service.category.name }}</h2>
+        <div class="grid-3" style="margin-top:1.25rem;">
+          {% for item in related_services %}
+            <article class="card">
+              <h3><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
+              <p>{{ item.description|truncatewords:14 }}</p>
+              <div class="card-meta">
+                <span class="price">&#8377;{{ item.price }}</span>
+                <span>{{ item.duration_minutes }} min</span>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
