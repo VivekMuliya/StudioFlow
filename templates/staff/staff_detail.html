@@ -1,24 +1,30 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ member.display_name }}{% endblock %}
 
 {% block content %}
 <section class="section">
-  <div class="container form-card">
+  <div class="container">
     <p><a href="{% url 'staff:list' %}">&larr; Back to Team</a></p>
-    <div class="card card-static" style="margin-top:1rem;">
-      {% if member.photo %}
-        <img src="{{ member.photo.url }}" alt="{{ member.display_name }}" class="avatar-circle" style="width:96px; height:96px;">
-      {% else %}
-        <div class="avatar-circle" style="width:96px; height:96px;">{{ member.display_name|slice:":1" }}</div>
-      {% endif %}
-      <span class="badge">{{ member.title }}</span>
-      <h1>{{ member.display_name }}</h1>
-      <p><strong>Specialty:</strong> {{ member.specialty }}</p>
-      <p><strong>Experience:</strong> {{ member.experience_years }} years</p>
-      <p><strong>Available:</strong> {{ member.working_days }}</p>
-      <p>{{ member.bio|default:"Committed to calm, thoughtful care tailored to every guest." }}</p>
-      <div style="margin-top:1rem;">
-        <a href="{% url 'appointments:book' %}" class="btn btn-primary">Request Appointment</a>
+    <div class="grid-2" style="align-items:start; margin-top:1rem;">
+      <div>
+        {% if member.photo %}
+          <img src="{{ member.photo.url }}" alt="{{ member.display_name }}" class="detail-media">
+        {% else %}
+          <img src="{% static member.specialty_banner_image %}" alt="{{ member.specialty }}" class="detail-media">
+        {% endif %}
+      </div>
+      <div class="card card-static">
+        <span class="badge">{{ member.title }}</span>
+        <h1>{{ member.display_name }}</h1>
+        <p><strong>Specialty:</strong> {{ member.specialty }}</p>
+        <p><strong>Experience:</strong> {{ member.experience_years }} years</p>
+        <p><strong>Available:</strong> {{ member.working_days }}</p>
+        <p>{{ member.bio|default:"Committed to calm, thoughtful care tailored to every guest." }}</p>
+        <div class="hero-actions" style="margin-top:1rem;">
+          <a href="{% url 'appointments:book' %}?staff={{ member.pk }}" class="btn btn-primary">Request Appointment</a>
+          <a href="{% url 'services:list' %}" class="btn btn-outline">Browse Services</a>
+        </div>
       </div>
     </div>
   </div>

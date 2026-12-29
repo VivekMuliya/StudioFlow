@@ -7,6 +7,30 @@ from staff.models import StaffProfile
 from .forms import ContactInquiryForm
 
 
+STUDIO_HIGHLIGHTS = [
+    {
+        "tag": "Craft",
+        "title": "Curated Rituals",
+        "description": "Botanical, skin-barrier-friendly formulas and unhurried techniques designed around comfort.",
+    },
+    {
+        "tag": "Team",
+        "title": "Experienced Specialists",
+        "description": "Dedicated stylists, skin therapists, and nail curators with focused studio specialties.",
+    },
+    {
+        "tag": "Clarity",
+        "title": "Transparent Pricing",
+        "description": "Clear service durations and rates upfront so you can plan your visit without surprises.",
+    },
+    {
+        "tag": "Ease",
+        "title": "Simple Booking Requests",
+        "description": "Pick your preferred service and specialist online, then track your visit in your portal.",
+    },
+]
+
+
 def home(request):
     featured_services = (
         Service.objects.select_related("category")
@@ -22,6 +46,7 @@ def home(request):
             "featured_services": featured_services,
             "categories": categories,
             "team_members": team_members,
+            "highlights": STUDIO_HIGHLIGHTS,
         },
     )
 
@@ -46,6 +71,7 @@ def about(request):
         "core/about.html",
         {
             "roles": roles,
+            "highlights": STUDIO_HIGHLIGHTS,
             "service_count": Service.objects.filter(is_active=True).count(),
             "staff_count": StaffProfile.objects.filter(is_available=True).count(),
             "category_count": ServiceCategory.objects.count(),
@@ -58,7 +84,10 @@ def contact(request):
         form = ContactInquiryForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, "Thank you for reaching out! Our studio desk has received your inquiry.")
+            messages.success(
+                request,
+                "Thank you for reaching out! Our studio desk has received your inquiry.",
+            )
             return redirect("core:contact")
         messages.error(request, "Please review the highlighted fields and try again.")
     else:

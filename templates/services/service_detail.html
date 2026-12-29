@@ -5,7 +5,7 @@
 {% block content %}
 <section class="section">
   <div class="container">
-    <p><a href="{% url 'services:list' %}">&larr; Back to Services</a></p>
+    <p><a href="{% url 'services:list' %}">&larr; Back to Services Overview</a></p>
     <div class="grid-2" style="align-items:start; margin-top:1rem;">
       <div>
         {% if service.image %}
@@ -22,7 +22,11 @@
           <span class="price" style="font-size:1.5rem;">&#8377;{{ service.price }}</span>
           <span>Duration: <strong>{{ service.duration_minutes }} minutes</strong></span>
         </div>
-        <a href="{% url 'appointments:book' %}?service={{ service.slug }}" class="btn btn-primary">Request Appointment</a>
+        <div class="hero-actions">
+          <a href="{% url 'appointments:book' %}?service={{ service.slug }}" class="btn btn-primary">Request Appointment</a>
+          <a href="{% url 'core:contact' %}" class="btn btn-outline">Ask a Question</a>
+        </div>
+        <p class="help-text" style="margin-top:1rem;">{{ studio_hours }} &middot; {{ studio_address }}</p>
       </div>
     </div>
 
@@ -37,6 +41,10 @@
               <div class="card-meta">
                 <span class="price">&#8377;{{ item.price }}</span>
                 <span>{{ item.duration_minutes }} min</span>
+              </div>
+              <div class="service-card-actions">
+                <a href="{{ item.get_absolute_url }}" class="btn btn-outline btn-sm">Details</a>
+                <a href="{% url 'appointments:book' %}?service={{ item.slug }}" class="btn btn-primary btn-sm">Book</a>
               </div>
             </article>
           {% endfor %}

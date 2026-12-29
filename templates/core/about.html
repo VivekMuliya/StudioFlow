@@ -6,11 +6,16 @@
 <section class="page-header">
   <div class="container about-hero-grid">
     <div>
-      <span class="eyebrow">Project Abstract</span>
+      <span class="eyebrow">Our Story</span>
       <h1>About {{ studio_name }}</h1>
       <p>
-        StudioFlow is a Django-powered salon and wellness studio management platform designed to unify service discovery, team profiles, customer accounts, appointment requests, and administrative oversight under one cohesive system.
+        StudioFlow is a modern salon and wellness studio — and a unified Django platform — created to bring calm, thoughtful self-care together with effortless service discovery, specialist scheduling, and clear studio communication.
       </p>
+      <div class="hero-actions" style="margin-top:1.25rem;">
+        <a href="{% url 'services:list' %}" class="btn btn-primary btn-sm">Explore Services</a>
+        <a href="{% url 'appointments:book' %}" class="btn btn-accent btn-sm">Request Appointment</a>
+        <a href="{% url 'core:contact' %}" class="btn btn-outline btn-sm">Contact Studio</a>
+      </div>
     </div>
     <img src="{% static 'images/service-spa.jpg' %}" alt="Calm StudioFlow wellness and aromatherapy setup" class="about-banner-img">
   </div>
@@ -25,7 +30,7 @@
       </div>
       <div class="metric-card">
         <div class="metric-value">{{ category_count }}</div>
-        <div class="metric-label">Service categories</div>
+        <div class="metric-label">Curated service collections</div>
       </div>
       <div class="metric-card">
         <div class="metric-value">{{ staff_count }}</div>
@@ -35,8 +40,50 @@
 
     <div class="section-header">
       <div>
+        <span class="eyebrow">Philosophy</span>
+        <h2>What Guides Every Visit</h2>
+      </div>
+    </div>
+    <div class="grid-4" style="margin-bottom: 3.5rem;">
+      {% for item in highlights %}
+        <div class="card card-static">
+          <span class="badge badge-sage">{{ item.tag }}</span>
+          <h3>{{ item.title }}</h3>
+          <p style="margin-bottom:0;">{{ item.description }}</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="grid-2" style="align-items:start; margin-bottom: 3.5rem;">
+      <div class="card card-static">
+        <span class="eyebrow">Opening Hours</span>
+        <h2>When to Visit</h2>
+        <table class="hours-table">
+          <tbody>
+            {% for row in studio_schedule %}
+              <tr class="{% if row.is_closed %}is-closed{% endif %}">
+                <td>{{ row.days }}</td>
+                <td>{{ row.hours }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card card-static">
+        <span class="eyebrow">Studio Desk</span>
+        <h2>Location &amp; Contact</h2>
+        <p><strong>Address:</strong> {{ studio_address }}</p>
+        <p><strong>Phone:</strong> <a href="tel:{{ studio_phone_href }}">{{ studio_phone }}</a></p>
+        <p><strong>Email:</strong> <a href="mailto:{{ studio_email }}">{{ studio_email }}</a></p>
+        <p>Walk-ins are welcome when specialists are free; booking ahead guarantees your preferred time and specialist.</p>
+        <a href="{% url 'core:contact' %}" class="btn btn-outline btn-sm" style="width:fit-content;">Send a Message</a>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div>
         <span class="eyebrow">Access Model</span>
-        <h2>User Roles</h2>
+        <h2>Platform User Roles</h2>
       </div>
     </div>
     <div class="grid-3">
@@ -44,7 +91,7 @@
         <div class="card card-static">
           <span class="badge">{{ role.title }}</span>
           <h3>{{ role.title }}</h3>
-          <p>{{ role.description }}</p>
+          <p style="margin-bottom:0;">{{ role.description }}</p>
         </div>
       {% endfor %}
     </div>

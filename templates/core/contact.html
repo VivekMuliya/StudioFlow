@@ -5,24 +5,46 @@
 <section class="page-header">
   <div class="container">
     <span class="eyebrow">Get in Touch</span>
-    <h1>Contact StudioFlow</h1>
+    <h1>Contact {{ studio_name }}</h1>
     <p>Questions about services, bridal or group bookings, or studio hours? Send us a message and our desk will respond promptly.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="container grid-2" style="align-items:start;">
-    <div class="card card-static">
-      <h2>Studio Details</h2>
-      <p><strong>Address:</strong> {{ studio_address }}</p>
-      <p><strong>Hours:</strong> {{ studio_hours }}</p>
-      <p><strong>Email:</strong> {{ studio_email }}</p>
-      <p><strong>Phone:</strong> {{ studio_phone }}</p>
-      <p>Walk-ins are welcomed when specialists are available, though booking ahead ensures your preferred slot.</p>
+    <div style="display:grid; gap:1.5rem;">
+      <div class="card card-static">
+        <span class="eyebrow">Studio Desk</span>
+        <h2>Contact Information</h2>
+        <p><strong>Address:</strong> {{ studio_address }}</p>
+        <p><strong>Phone:</strong> <a href="tel:{{ studio_phone_href }}">{{ studio_phone }}</a></p>
+        <p><strong>Email:</strong> <a href="mailto:{{ studio_email }}">{{ studio_email }}</a></p>
+        <p>Walk-ins are welcomed when specialists are available, though booking ahead ensures your preferred slot.</p>
+        <div class="service-card-actions" style="margin-top:0.5rem;">
+          <a href="{% url 'appointments:book' %}" class="btn btn-primary btn-sm">Request Appointment</a>
+          <a href="{% url 'services:list' %}" class="btn btn-outline btn-sm">Browse Services</a>
+        </div>
+      </div>
+
+      <div class="card card-static">
+        <span class="eyebrow">Schedule</span>
+        <h2>Opening Hours</h2>
+        <table class="hours-table">
+          <tbody>
+            {% for row in studio_schedule %}
+              <tr class="{% if row.is_closed %}is-closed{% endif %}">
+                <td>{{ row.days }}</td>
+                <td>{{ row.hours }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <div class="card card-static">
-      <h2>Send an Inquiry</h2>
+      <span class="eyebrow">Inquiry Form</span>
+      <h2>Send a Message</h2>
       <form method="post" novalidate>
         {% csrf_token %}
         {% for field in form %}
@@ -34,7 +56,7 @@
             {% endif %}
           </div>
         {% endfor %}
-        <button type="submit" class="btn btn-primary">Send Message</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Send Message</button>
       </form>
     </div>
   </div>

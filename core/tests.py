@@ -13,7 +13,7 @@ from services.models import Service, ServiceCategory
 from staff.models import StaffProfile
 
 
-class StudioFlowWeek1Tests(TestCase):
+class StudioFlowTests(TestCase):
     def setUp(self):
         self.category_hair = ServiceCategory.objects.create(
             name="Hair Studio", description="Cuts and styling", display_order=1
@@ -30,6 +30,15 @@ class StudioFlowWeek1Tests(TestCase):
             is_featured=True,
             is_active=True,
         )
+        self.service_facial = Service.objects.create(
+            category=self.category_skin,
+            name="Radiance Facial",
+            description="Hydrating botanical facial.",
+            duration_minutes=45,
+            price="2400.00",
+            is_featured=False,
+            is_active=True,
+        )
         self.service_inactive = Service.objects.create(
             category=self.category_skin,
             name="Archived Treatment",
@@ -39,7 +48,7 @@ class StudioFlowWeek1Tests(TestCase):
             is_active=False,
         )
         self.staff_user = User.objects.create_user(
-            username="stylist1",
+            username="ananya_stylist",
             email="stylist1@studioflow.local",
             password="StrongTestPassword!9",
             first_name="Ananya",
@@ -50,6 +59,7 @@ class StudioFlowWeek1Tests(TestCase):
             user=self.staff_user,
             title="Creative Director",
             specialty="Precision cuts",
+            bio="Experienced stylist focused on effortless shapes.",
             experience_years=8,
             is_available=True,
         )
@@ -70,7 +80,7 @@ class StudioFlowWeek1Tests(TestCase):
             role=User.Role.ADMIN,
         )
 
-    # ---- Public pages (success path) ----
+    # ---- Public pages & Week 2 navigation/layout ----
     def test_public_pages_return_200(self):
         urls = [
             reverse("core:home"),
@@ -88,13 +98,33 @@ class StudioFlowWeek1Tests(TestCase):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
 
-    def test_home_contains_featured_service_and_viewport_meta(self):
+    def test_home_layout_navigation_images_and_schedule(self):
         response = self.client.get(reverse("core:home"))
         self.assertContains(response, "StudioFlow")
         self.assertContains(response, self.service_cut.name)
         self.assertContains(response, 'name="viewport"')
         self.assertContains(response, "images/hero-studio.jpg")
         self.assertContains(response, "images/service-haircut.jpg")
+        self.assertContains(response, "Skip to main content")
+        self.assertContains(response, reverse("appointments:book"))
+        self.assertContains(response, "Tuesday – Friday")
+        self.assertContains(response, "tel:+919800000000")
+
+    def test_about_and_staff_pages_render_salon_info_and_booking_links(self):
+        about_resp = self.client.get(reverse("core:about"))
+        self.assertContains(about_resp, "What Guides Every Visit")
+        self.assertContains(about_resp, "Opening Hours")
+
+        staff_resp = self.client.get(reverse("staff:list"))
+        self.assertContains(staff_resp, self.staff_profile.display_name)
+        self.assertContains(staff_resp, f"?staff={self.staff_profile.pk}")
+        self.assertContains(staff_resp, "images/service-haircut.jpg")
+
+        detail_resp = self.client.get(
+            reverse("staff:detail", kwargs={"pk": self.staff_profile.pk})
+        )
+        self.assertContains(detail_resp, self.staff_profile.bio)
+        self.assertContains(detail_resp, f"?staff={self.staff_profile.pk}")
 
     def test_inactive_service_detail_returns_404(self):
         response = self.client.get(
@@ -102,11 +132,26 @@ class StudioFlowWeek1Tests(TestCase):
         )
         self.assertEqual(response.status_code, 404)
 
-    def test_service_filtering_and_search(self):
+    def test_service_filtering_sorting_and_invalid_params(self):
         response = self.client.get(
             reverse("services:list"), {"category": self.category_hair.slug}
         )
         self.assertContains(response, self.service_cut.name)
+        self.assertContains(response, "All (2)")
+
+        # Price descending puts Radiance Facial (2400) before Signature Haircut (1200)
+        desc = self.client.get(reverse("services:list"), {"sort": "price_desc"})
+        content = desc.content.decode("utf-8")
+        self.assertLess(content.index("Radiance Facial"), content.index("Signature Haircut"))
+
+        # Duration ascending puts Radiance Facial (45m) before Signature Haircut (60m)
+        dur = self.client.get(reverse("services:list"), {"sort": "duration"})
+        dur_content = dur.content.decode("utf-8")
+        self.assertLess(dur_content.index("Radiance Facial"), dur_content.index("Signature Haircut"))
+
+        # Unknown sort key falls back safely
+        bad_sort = self.client.get(reverse("services:list"), {"sort": "invalid_key"})
+        self.assertEqual(bad_sort.status_code, 200)
 
         response_search = self.client.get(reverse("services:list"), {"q": "nonexistent"})
         self.assertContains(response_search, "No matching services found")
@@ -116,18 +161,21 @@ class StudioFlowWeek1Tests(TestCase):
         )
         self.assertContains(response_unknown_cat, "No matching services found")
 
-    # ---- Contact form validation ----
+    # ---- Contact form validation (including Week 2 topic & phone) ----
     def test_contact_form_valid_and_invalid(self):
         invalid = self.client.post(
             reverse("core:contact"),
             {
-                "name": "Test User",
+                "name": "A",
                 "email": "not-an-email",
+                "phone": "abc-123",
+                "topic": "booking",
                 "subject": "Hello",
                 "message": "Short",
             },
         )
         self.assertEqual(invalid.status_code, 200)
+        self.assertContains(invalid, "valid phone number")
         self.assertEqual(ContactInquiry.objects.count(), 0)
 
         valid = self.client.post(
@@ -135,12 +183,32 @@ class StudioFlowWeek1Tests(TestCase):
             {
                 "name": "Test User",
                 "email": "test@example.com",
+                "phone": "+91 98765 43210",
+                "topic": ContactInquiry.Topic.BOOKING,
                 "subject": "Booking inquiry",
                 "message": "I would like to know your weekend availability.",
             },
         )
         self.assertRedirects(valid, reverse("core:contact"))
         self.assertEqual(ContactInquiry.objects.count(), 1)
+        inquiry = ContactInquiry.objects.first()
+        self.assertEqual(inquiry.topic, ContactInquiry.Topic.BOOKING)
+        self.assertEqual(inquiry.phone, "+91 98765 43210")
+
+    # ---- Booking pre-selection via query params ----
+    def test_booking_preselects_service_and_staff_safely(self):
+        self.client.force_login(self.customer_user)
+        resp = self.client.get(
+            reverse("appointments:book"),
+            {"service": self.service_cut.slug, "staff": str(self.staff_profile.pk)},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context["form"].initial["service"], self.service_cut)
+        self.assertEqual(resp.context["form"].initial["staff_member"], self.staff_profile)
+
+        # Invalid non-numeric staff param must not crash
+        bad = self.client.get(reverse("appointments:book"), {"staff": "not-a-number"})
+        self.assertEqual(bad.status_code, 200)
 
     # ---- Accounts & auth ----
     def test_registration_assigns_customer_role_and_blocks_duplicate_email(self):

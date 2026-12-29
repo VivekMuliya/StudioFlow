@@ -1,13 +1,19 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Services{% endblock %}
+{% block title %}Services Overview{% endblock %}
 
 {% block content %}
 <section class="page-header">
   <div class="container">
     <span class="eyebrow">Studio Menu</span>
-    <h1>Our Services</h1>
-    <p>Explore our curated treatments across hair, skin, nails, and spa wellness.</p>
+    <h1>{% if active_category %}{{ active_category.name }}{% else %}Our Services{% endif %}</h1>
+    <p>
+      {% if active_category %}
+        {{ active_category.description }}
+      {% else %}
+        Explore our curated treatments across hair, skin, nails, and spa wellness. Select any service to view details or request an appointment.
+      {% endif %}
+    </p>
   </div>
 </section>
 
@@ -15,10 +21,10 @@
   <div class="container">
     <div class="filter-bar">
       <div class="chip-group">
-        <a href="{% url 'services:list' %}" class="chip {% if not selected_slug %}active{% endif %}">All</a>
+        <a href="{% url 'services:list' %}" class="chip {% if not selected_slug %}active{% endif %}">All ({{ total_active_count }})</a>
         {% for category in categories %}
-          <a href="{% url 'services:list' %}?category={{ category.slug }}" class="chip {% if selected_slug == category.slug %}active{% endif %}">
-            {{ category.name }}
+          <a href="{% url 'services:list' %}?category={{ category.slug }}{% if sort_key != 'featured' %}&amp;sort={{ sort_key }}{% endif %}" class="chip {% if selected_slug == category.slug %}active{% endif %}">
+            {{ category.name }} ({{ category.active_service_count }})
           </a>
         {% endfor %}
       </div>
@@ -27,8 +33,14 @@
         {% if selected_slug %}
           <input type="hidden" name="category" value="{{ selected_slug }}">
         {% endif %}
+        <select name="sort" class="sort-select" aria-label="Sort services" onchange="this.form.submit()">
+          <option value="featured" {% if sort_key == 'featured' %}selected{% endif %}>Featured</option>
+          <option value="price_asc" {% if sort_key == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort_key == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="duration" {% if sort_key == 'duration' %}selected{% endif %}>Shortest Duration</option>
+        </select>
         <input type="text" name="q" value="{{ query }}" placeholder="Search services..." aria-label="Search services">
-        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+        <button type="submit" class="btn btn-outline btn-sm">Apply</button>
       </form>
     </div>
 
@@ -46,7 +58,11 @@
             <p>{{ service.description|truncatewords:20 }}</p>
             <div class="card-meta">
               <span class="price">&#8377;{{ service.price }}</span>
-              <a href="{{ service.get_absolute_url }}">{{ service.duration_minutes }} min &rarr;</a>
+              <span>{{ service.duration_minutes }} min</span>
+            </div>
+            <div class="service-card-actions">
+              <a href="{{ service.get_absolute_url }}" class="btn btn-outline btn-sm">Details</a>
+              <a href="{% url 'appointments:book' %}?service={{ service.slug }}" class="btn btn-primary btn-sm">Book</a>
             </div>
           </article>
         {% endfor %}

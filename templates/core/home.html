@@ -13,7 +13,8 @@
       </p>
       <div class="hero-actions">
         <a href="{% url 'services:list' %}" class="btn btn-primary">Explore Services</a>
-        <a href="{% url 'appointments:book' %}" class="btn btn-outline">Book an Appointment</a>
+        <a href="{% url 'appointments:book' %}" class="btn btn-accent">Request Appointment</a>
+        <a href="{% url 'staff:list' %}" class="btn btn-outline">Meet the Team</a>
       </div>
     </div>
 
@@ -56,13 +57,17 @@
               <span class="price">&#8377;{{ service.price }}</span>
               <span>{{ service.duration_minutes }} min</span>
             </div>
+            <div class="service-card-actions">
+              <a href="{{ service.get_absolute_url }}" class="btn btn-outline btn-sm">Details</a>
+              <a href="{% url 'appointments:book' %}?service={{ service.slug }}" class="btn btn-primary btn-sm">Book</a>
+            </div>
           </article>
         {% endfor %}
       </div>
     {% else %}
       <div class="empty-state">
         <h3>Services catalog coming soon</h3>
-        <p>Run <code>python manage.py seed_studioflow</code> or add services in the Django admin panel to populate featured items.</p>
+        <p>Run <code>py manage.py seed_studioflow</code> or add services in Django Admin to populate featured items.</p>
       </div>
     {% endif %}
   </div>
@@ -101,6 +106,27 @@
   <div class="container">
     <div class="section-header">
       <div>
+        <span class="eyebrow">The StudioFlow Difference</span>
+        <h2>Thoughtful care from first click to finish</h2>
+      </div>
+      <a href="{% url 'core:about' %}" class="btn btn-outline btn-sm">Our Story</a>
+    </div>
+    <div class="grid-4">
+      {% for item in highlights %}
+        <div class="card card-static">
+          <span class="badge badge-sage">{{ item.tag }}</span>
+          <h3>{{ item.title }}</h3>
+          <p style="margin-bottom:0;">{{ item.description }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <div>
         <span class="eyebrow">Specialists</span>
         <h2>Meet the Studio Team</h2>
       </div>
@@ -109,18 +135,25 @@
     {% if team_members %}
       <div class="grid-3">
         {% for member in team_members %}
-          <article class="card">
-            {% if member.photo %}
-              <img src="{{ member.photo.url }}" alt="{{ member.display_name }}" class="avatar-circle">
-            {% else %}
-              <div class="avatar-circle" aria-hidden="true">{{ member.display_name|slice:":1" }}</div>
-            {% endif %}
-            <h3><a href="{{ member.get_absolute_url }}">{{ member.display_name }}</a></h3>
+          <article class="card staff-card">
+            <div class="staff-card-top">
+              <img src="{% static member.specialty_banner_image %}" alt="{{ member.specialty }}" class="staff-cover">
+              {% if member.photo %}
+                <img src="{{ member.photo.url }}" alt="{{ member.display_name }}" class="staff-avatar-overlap">
+              {% else %}
+                <div class="staff-avatar-overlap" aria-hidden="true">{{ member.display_name|slice:":1" }}</div>
+              {% endif %}
+            </div>
             <span class="badge">{{ member.title }}</span>
+            <h3><a href="{{ member.get_absolute_url }}">{{ member.display_name }}</a></h3>
             <p>{{ member.specialty }}</p>
             <div class="card-meta">
               <span>{{ member.experience_years }} yrs experience</span>
-              <a href="{{ member.get_absolute_url }}">Profile &rarr;</a>
+              <span>{{ member.working_days }}</span>
+            </div>
+            <div class="service-card-actions">
+              <a href="{{ member.get_absolute_url }}" class="btn btn-outline btn-sm">View Bio</a>
+              <a href="{% url 'appointments:book' %}?staff={{ member.pk }}" class="btn btn-primary btn-sm">Request Visit</a>
             </div>
           </article>
         {% endfor %}
@@ -131,6 +164,35 @@
         <p>Staff specialists can be added anytime through the StudioFlow admin portal.</p>
       </div>
     {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="visit-band">
+      <div>
+        <span class="eyebrow">Visit Us</span>
+        <h2>Ready for a calm moment at {{ studio_name }}?</h2>
+        <p>{{ studio_address }} &middot; <a href="tel:{{ studio_phone_href }}">{{ studio_phone }}</a> &middot; <a href="mailto:{{ studio_email }}">{{ studio_email }}</a></p>
+        <div class="hero-actions" style="margin-top:1.25rem;">
+          <a href="{% url 'appointments:book' %}" class="btn btn-primary">Book Appointment</a>
+          <a href="{% url 'core:contact' %}" class="btn btn-outline">Contact &amp; Directions</a>
+        </div>
+      </div>
+      <div class="card card-static">
+        <h3 style="margin-bottom:0.75rem;">Opening Hours</h3>
+        <table class="hours-table">
+          <tbody>
+            {% for row in studio_schedule %}
+              <tr class="{% if row.is_closed %}is-closed{% endif %}">
+                <td>{{ row.days }}</td>
+                <td>{{ row.hours }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </section>
 {% endblock %}

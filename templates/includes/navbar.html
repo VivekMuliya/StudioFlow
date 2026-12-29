@@ -1,3 +1,13 @@
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>{{ studio_hours }} &middot; {{ studio_address }}</span>
+    <div class="topbar-contact">
+      <a href="tel:{{ studio_phone_href }}">{{ studio_phone }}</a>
+      <a href="mailto:{{ studio_email }}">{{ studio_email }}</a>
+    </div>
+  </div>
+</div>
+
 <header class="site-header">
   <div class="container nav-inner">
     <a class="brand" href="{% url 'core:home' %}">
@@ -9,15 +19,15 @@
       &#9776;
     </button>
 
-    <div id="primary-nav" class="nav-menu" data-nav-menu>
+    <nav id="primary-nav" class="nav-menu" data-nav-menu aria-label="Primary navigation">
       <ul class="nav-links">
-        <li><a href="{% url 'core:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
-        <li><a href="{% url 'services:list' %}" class="{% if request.resolver_match.app_name == 'services' %}active{% endif %}">Services</a></li>
-        <li><a href="{% url 'staff:list' %}" class="{% if request.resolver_match.app_name == 'staff' %}active{% endif %}">Team</a></li>
-        <li><a href="{% url 'core:about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
-        <li><a href="{% url 'core:contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a></li>
+        <li><a href="{% url 'core:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a></li>
+        <li><a href="{% url 'services:list' %}" class="{% if request.resolver_match.app_name == 'services' %}active{% endif %}" {% if request.resolver_match.app_name == 'services' %}aria-current="page"{% endif %}>Services</a></li>
+        <li><a href="{% url 'staff:list' %}" class="{% if request.resolver_match.app_name == 'staff' %}active{% endif %}" {% if request.resolver_match.app_name == 'staff' %}aria-current="page"{% endif %}>Team</a></li>
+        <li><a href="{% url 'core:about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}" {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %}>About</a></li>
+        <li><a href="{% url 'core:contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>Contact</a></li>
         {% if user.is_authenticated %}
-          <li><a href="{% url 'appointments:list' %}" class="{% if request.resolver_match.app_name == 'appointments' %}active{% endif %}">Appointments</a></li>
+          <li><a href="{% url 'appointments:list' %}" class="{% if request.resolver_match.app_name == 'appointments' and request.resolver_match.url_name == 'list' %}active{% endif %}">Appointments</a></li>
           <li><a href="{% url 'customers:dashboard' %}" class="{% if request.resolver_match.app_name == 'customers' %}active{% endif %}">Portal</a></li>
           {% if user.is_studio_admin %}
             <li><a href="{% url 'admin_management:dashboard' %}" class="{% if request.resolver_match.app_name == 'admin_management' %}active{% endif %}">Manage</a></li>
@@ -26,6 +36,7 @@
       </ul>
 
       <div class="nav-actions">
+        <a href="{% url 'appointments:book' %}" class="btn btn-accent btn-sm">Book Now</a>
         {% if user.is_authenticated %}
           <a href="{% url 'accounts:profile' %}" class="btn btn-outline btn-sm">{{ user.first_name|default:user.username }}</a>
           <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
@@ -37,6 +48,6 @@
           <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Register</a>
         {% endif %}
       </div>
-    </div>
+    </nav>
   </div>
 </header>

@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{% block meta_description %}{{ studio_name }} — {{ studio_tagline }}. Browse hair, skin, nail, and spa services, meet our specialists, and request appointments online.{% endblock %}">
   <title>{% block title %}{{ studio_name }}{% endblock %} | {{ studio_name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +13,7 @@
   {% block extra_css %}{% endblock %}
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   {% include "includes/navbar.html" %}
 
   {% if messages %}
